@@ -420,7 +420,7 @@ async function share(dare){
 $('.dare').onclick=()=>share(true);
 $('#share').onclick=()=>share(false);
 // Leaderboard identity lives in this browser. Joining is optional and only happens with consent.
-const rankAPI='https://human-captcha-leaderboard.susan5140s.chatgpt.site/v1/';
+const rankAPI='https://svaesfskzoqihcjisast.supabase.co/functions/v1/hc-leaderboard/';
 const getJSON=(key)=>{try{return JSON.parse(storeGet(key))}catch{return null}};
 function permanent(key,value){
   try{localStorage.setItem(key,JSON.stringify(value));return localStorage.getItem(key)===JSON.stringify(value)}catch{return false}

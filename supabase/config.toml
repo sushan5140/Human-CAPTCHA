@@ -1,0 +1,4 @@
+project_id = "human-captcha"
+
+[functions.hc-leaderboard]
+verify_jwt = false
