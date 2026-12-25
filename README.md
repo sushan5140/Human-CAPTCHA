@@ -26,7 +26,7 @@ The shared API runs on a Supabase Edge Function and Postgres (Sweetie project). 
 
 ## Play locally
 
-Open `index.html` with `assets/`, `style.css` and `game.js` beside it. No build step, external fonts, accounts or analytics. For sharing, use the hosted page or serve the folder over HTTPS. A link with `?dare=1` opens the invitation.
+Open `index.html` with `assets/`, `style.v3.css` and `game.v5.js` beside it. The previous unversioned CSS and JavaScript remain for old cached HTML; change the versioned asset filenames in `index.html` for future releases. No build step, external fonts, accounts or analytics. For sharing, use the hosted page or serve the folder over HTTPS. A link with `?dare=1` opens the invitation.
 
 ## Controls and privacy
 
