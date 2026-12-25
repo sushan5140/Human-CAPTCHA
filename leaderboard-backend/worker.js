@@ -14,7 +14,8 @@ export default {async fetch(request){
   if(origin&&!origins.has(origin))return respond({error:'Forbidden'},403);
   if(request.method==='OPTIONS')return new Response(null,{status:204,headers});
   const path=new URL(request.url).pathname;
-  if(request.method==='GET'&&path==='/')return respond({service:'Human CAPTCHA leaderboard',status:'ok',backend:'supabase'});
+  if(request.method==='GET'&&path==='/')return new Response(null,{status:302,headers:{Location:'https://human-captcha-pip.vercel.app/?leaderboard=1','Cache-Control':'no-store'}});
+  if(request.method==='GET'&&path==='/health')return respond({service:'Human CAPTCHA leaderboard',status:'ok',backend:'supabase'});
   if(!(request.method==='GET'&&path==='/v1/board')&&!(request.method==='POST'&&['/v1/board','/v1/score'].includes(path)))return respond({error:'Not found'},404);
   try{
     const outgoing={};if(origin)outgoing.Origin=origin;

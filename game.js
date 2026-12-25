@@ -539,6 +539,14 @@ async function openBoard(){
   }
 }
 $('#leaderboardButton').onclick=$('#rankBoard').onclick=openBoard;
+// A shared leaderboard link opens the same in-game board on the canonical origin.
+if(new URLSearchParams(location.search).has('leaderboard')){
+  void openBoard();
+  panel.addEventListener('close',()=>{
+    const url=new URL(location.href);url.searchParams.delete('leaderboard');
+    history.replaceState(history.state,'',url.href);
+  },{once:true});
+}
 if(player()?.joined&&pending())void sendRank(player());
 window.addEventListener('online',()=>{if(player()?.joined&&pending())void sendRank(player())});
 
