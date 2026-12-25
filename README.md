@@ -12,7 +12,7 @@ Human CAPTCHA:
 
 Pick **Daily check** for a shared set of eight prompts that changes at local midnight, or **Chaos mode** for a shuffle. Pip, a plush duck with a scrolling problem, keeps score. Try giving him a head pat.
 
-Prompts include remembering what you were doing, admitting how many tabs you need, and taking a 10- or 15-second screen break. The final receipt can go up to 103% human. The math is a joke.
+Prompts include remembering what you were doing, admitting how many tabs you need, and taking a 10- or 15-second screen break. The final receipt can go up to 103% human. The math is a joke. Scoring v2 starts at 25%, gives each of eight checks up to 12 points, awards no points for skips, and scales the sum to 100%, with a three-point perfect-run bonus. Original local scores remain in history but are not compared to v2 bests; the API rejects old-version submissions.
 
 ## Why
 
@@ -26,7 +26,7 @@ The shared API runs on a Supabase Edge Function and Postgres (Sweetie project). 
 
 ## Play locally
 
-Open `index.html` with `assets/`, `style.v3.css` and `game.v5.js` beside it. The previous unversioned CSS and JavaScript remain for old cached HTML; change the versioned asset filenames in `index.html` for future releases. No build step, external fonts, accounts or analytics. For sharing, use the hosted page or serve the folder over HTTPS. A link with `?dare=1` opens the invitation.
+Open `index.html` with `assets/`, `style.v3.css` and `game.v6.js` beside it. The previous unversioned CSS and JavaScript remain for old cached HTML; change the versioned asset filenames in `index.html` for future releases. No build step, external fonts, accounts or analytics. For sharing, use the hosted page or serve the folder over HTTPS. A link with `?dare=1` opens the invitation.
 
 ## Controls and privacy
 
