@@ -18,6 +18,12 @@ Prompts include remembering what you were doing, admitting how many tabs you nee
 
 Interrupt automatic scrolling with a tiny moment of conscious recall. This game makes no medical claims and performs no real identity verification.
 
+## Global leaderboard
+
+Join with a nickname after completing a run. Your browser remembers a cryptographically random player token, so regular repeat visits update the same best score. Rank is ordered by highest score, most checks answered and earliest achievement. The board is optional. The public Vercel URL is the preferred share link. Browser storage is origin-specific, and clearing it or switching devices can create another identity. The server validates the eight check categories and permitted score increments, enforces a unique nickname and one row per token, throttles improvements and limits new players per network when the gateway supplies a client address. This casual game is not a cheat-proof identity system.
+
+The shared API is hosted separately using a Cloudflare D1 database via ChatGPT Sites. See `leaderboard-backend/` for its worker and schema. No secrets or raw typed answers are included in public score requests. A keyed daily network bucket may be temporarily stored for abuse prevention.
+
 ## Play locally
 
 Open `index.html` with `assets/`, `style.css` and `game.js` beside it. No build step, external fonts, accounts or analytics. For sharing, use the hosted page or serve the folder over HTTPS. A link with `?dare=1` opens the invitation.
@@ -26,7 +32,7 @@ Open `index.html` with `assets/`, `style.css` and `game.js` beside it. No build 
 
 - Use Tab and Enter or Space to play. Back reviews answers. You can change them before finishing.
 - Sound effects are optional and muted by default. Motion follows your system’s reduced motion setting.
-- Only the daily streak, date, sound setting, lifetime run count, best score and 12 recent score summaries are saved in this browser. Typed answers stay in memory for review and are excluded from sharing.
+- The daily streak, date, sound setting, lifetime run count, best score and 12 recent score summaries are saved in this browser. Joining the leaderboard also saves a private random player token, public nickname and pending best run's categories and score changes. Typed answers stay in memory for review and are excluded from sharing.
 - DM Sans and Caveat are bundled locally. See [font licenses](assets/fonts.txt).
 
 ## Philosophy

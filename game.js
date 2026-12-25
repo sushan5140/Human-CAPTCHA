@@ -2,6 +2,7 @@
 "use strict";
 const $ = s => document.querySelector(s);
 const icons = {
+  trophy:'<path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0zM7 6H3v2a4 4 0 0 0 4 4m10-6h4v2a4 4 0 0 1-4 4"/>',
   help:'<circle cx="12" cy="12" r="9.5"/><path d="M9.3 9a2.8 2.8 0 1 1 4 2.5Q12 12 12 14m0 3h.01"/>',
   send:'<path d="m21 3-7 18-4-7-7-4zM10 14 21 3"/>',
   calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5"/>',
@@ -235,6 +236,7 @@ function saveResult(){
   storeSet('hc_activity',JSON.stringify(s));
   summary={score,form:$("#form").textContent,days:streak()};
   finished=true;
+  queueLeaderboard();
 }
 function updateScore(){
   score=50;
@@ -338,6 +340,7 @@ function receipt(){
   $("#dailyStreak").textContent='Daily streak · '+dayLabel(summary.days);
   $("#secret").hidden=summary.score<94;
   reveal('result','#archetype');
+  showRankClaim();
 }
 function home(){
   updateStats();
@@ -378,14 +381,14 @@ if(dare){
   $('#startDaily span').textContent='Accept the dare';
 }
 function openPanel(title,html){
-  $('#panelTitle').textContent=title;content.innerHTML=html;panel.showModal();
+  $('#panelTitle').textContent=title;content.innerHTML=html;if(!panel.open)panel.showModal();
 }
 $('#close').onclick=()=>panel.close();
 panel.onclick=e=>{if(e.target!==panel)return;
   const rect=panel.getBoundingClientRect();
   if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)panel.close()};
 $('#help').onclick=()=>{
-  openPanel('How it works','<p>Forgot why you opened your phone? Pip has eight small reality checks for you. Some are trick questions. Some ask you to look away.</p><h3>Daily check</h3><p>Everyone gets the same set for the day. Finish once a day to build a streak. It resets at local midnight if you miss a day.</p><h3>Chaos mode</h3><p>Get a fresh shuffle every time. This one won’t change your daily streak.</p><h3>Your humanity score</h3><p>You start at 50%. Even skipping earns a few points. Pip’s math goes up to 103% and has absolutely no scientific backing.</p><button class="pill primary" id="got">Got it</button>');
+  openPanel('How it works','<p>Forgot why you opened your phone? Pip has eight small reality checks for you. Some are trick questions. Some ask you to look away.</p><h3>Daily check</h3><p>Everyone gets the same set for the day. Finish once a day to build a streak. It resets at local midnight if you miss a day.</p><h3>Chaos mode</h3><p>Get a fresh shuffle every time. This one won’t change your daily streak.</p><h3>Your humanity score</h3><p>You start at 50%. Even skipping earns a few points. Pip’s math goes up to 103% and has absolutely no scientific backing.</p><h3>Global leaderboard</h3><p>Choose a public nickname once. Your browser remembers your identity and updates one best score. No account or email is needed. Only your nickname, score and number of checks answered appear publicly. A temporary keyed network identifier may be used to prevent spam. Your typed answers are never sent.</p><button class="pill primary" id="got">Got it</button>');
   $('#got').onclick=()=>panel.close();
 };
 $('#historyButton').onclick=()=>{
@@ -400,7 +403,7 @@ $('#historyButton').onclick=()=>{
   }
 };
 async function share(dare){
-  const url=new URL(location.protocol==='file:'?'https://sushan5140.github.io/Human-CAPTCHA/':location.href);
+  const url=new URL('https://human-captcha-pip.vercel.app/');
   url.search=dare?'?dare=1':'';url.hash='';
   const message=dare?'Prove you’re still human before you open another reel.':'I got '+summary.score+' human on Human CAPTCHA. '+$('#archetype').textContent+'!';
   if(navigator.share){
@@ -416,6 +419,129 @@ async function share(dare){
 }
 $('.dare').onclick=()=>share(true);
 $('#share').onclick=()=>share(false);
+// Leaderboard identity lives in this browser. Joining is optional and only happens with consent.
+const rankAPI='https://human-captcha-leaderboard.susan5140s.chatgpt.site/v1/';
+const getJSON=(key)=>{try{return JSON.parse(storeGet(key))}catch{return null}};
+function permanent(key,value){
+  try{localStorage.setItem(key,JSON.stringify(value));return localStorage.getItem(key)===JSON.stringify(value)}catch{return false}
+}
+function player(){return getJSON('hc_rank_player')}
+function pending(){return getJSON('hc_rank_pending')}
+let rankBusy=false;
+let boardGeneration=0;
+async function rankFetch(path,body){
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),10000);
+  try{
+    const res=await fetch(rankAPI+path,{method:body?'POST':'GET',credentials:'omit',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,signal:controller.signal});
+    const data=await res.json();
+    if(!res.ok){
+      if(data.you)return data;
+      throw Error(data.error||'Leaderboard is temporarily unavailable.');
+    }
+    return data;
+  }catch(e){if(e.name==='AbortError'||e instanceof TypeError||e instanceof SyntaxError)throw Error('Leaderboard is offline. Your result is saved here. Try again later.');throw e}
+  finally{clearTimeout(timeout)}
+}
+function queueLeaderboard(){
+  const candidate={score:summary.score,answered:records.filter(r=>r&&!r.skip).length,run:run.map((q,i)=>({cat:q.cat,delta:records[i].delta,skip:records[i].skip}))};
+  const saved=pending(),p=player();
+  if(p?.joined&&(candidate.score<p.best||(candidate.score===p.best&&candidate.answered<=(p.answered??-1))))return;
+  if(!saved||candidate.score>saved.score||(candidate.score===saved.score&&candidate.answered>saved.answered)){
+    permanent('hc_rank_pending',candidate);
+  }
+}
+function showRankClaim(){
+  const p=player(),claimed=p?.joined;
+  $('#rankTitle').textContent=claimed?'Your leaderboard spot':'Claim your spot';
+  $('#rankHint').textContent=claimed?'Welcome back, '+p.name+'. Your best score keeps the same spot on the board.':'Choose a nickname to publish your score. You can keep playing without joining.';
+  $('#rankForm').hidden=!!claimed;
+  if(!claimed&&p?.name)$('#rankName').value=p.name;
+  $('#rankStatus').textContent=claimed&&p.best!=null?'Personal best · '+p.best+'%':'';
+  if(claimed&&pending())void sendRank(p);
+  if(!pending()&&!claimed){$('#rankForm').hidden=true;$('#rankStatus').textContent='Browser storage is required to claim a persistent leaderboard spot.'}
+}
+async function sendRank(p){
+  const saved=pending();
+  if(!saved||rankBusy)return;
+  rankBusy=true;
+  $('#rankSubmit').disabled=true;
+  $('#rankStatus').textContent='Updating leaderboard…';
+  try{
+    const data=await rankFetch('score',{token:p.token,name:p.name,run:saved.run});
+    if(!data.you)throw Error('Could not confirm your entry. Try again.');
+    const updated={...p,name:data.you.name,joined:true,best:data.you.best,answered:data.you.answered};
+    if(!permanent('hc_rank_player',updated))throw Error('Storage is blocked in this browser. Your nickname cannot be remembered.');
+    const current=pending();
+    if(current&&JSON.stringify(current)===JSON.stringify(saved))localStorage.removeItem('hc_rank_pending');
+    $('#rankTitle').textContent='You’re on the leaderboard!';
+    $('#rankHint').textContent='Welcome back, '+updated.name+'. Only your best score is listed.';
+    $('#rankForm').hidden=true;
+    $('#rankStatus').textContent='Rank #'+data.you.rank+' · '+data.you.best+'% human';
+    return true;
+  }catch(e){
+    $('#rankStatus').textContent=e.message;
+    return false;
+  }finally{rankBusy=false;$('#rankSubmit').disabled=false}
+}
+async function joinRank(value){
+  const existing=player(),name=value.normalize('NFKC').trim().replace(/\s+/g,' ');
+  if(name.length<2||name.length>24||!/^\p{L}[\p{L}\p{N}_. -]*$/u.test(name)){
+    $('#rankStatus').textContent='Use 2–24 characters. Start with a letter, and use letters, numbers, spaces, dots, underscores or dashes.';return;
+  }
+  if(rankBusy)return;
+  if(!window.crypto?.getRandomValues||!pending()){
+    $('#rankStatus').textContent='A completed run and browser storage are needed to join.';return;
+  }
+  const token=existing?.token||Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');
+  const p={token,name,joined:false};
+  if(!permanent('hc_rank_player',p)){
+    $('#rankStatus').textContent='Enable browser storage to save one persistent leaderboard spot.';return;
+  }
+  return sendRank(p);
+}
+$('#rankForm').onsubmit=e=>{e.preventDefault();void joinRank($('#rankName').value)};
+async function openBoard(){
+  const generation=++boardGeneration;
+  openPanel('Global leaderboard','<div class="board-header"><p id="board-status" role="status">Loading global scores…</p></div><div class="board-list" id="board-list"></div><p class="board-note">One best score per remembered browser. Ties favor more answered checks, then the first to achieve the score.</p><div class="board-actions"><button class="pill" id="board-refresh">Refresh</button></div>');
+  const box=$('#board-list'),status=$('#board-status');
+  $('#board-refresh').onclick=openBoard;
+  const p=player();
+  try{
+    const result=await rankFetch('board',p?.joined?{token:p.token}:null);
+    if(generation!==boardGeneration||!box.isConnected)return;
+    status.textContent=result.total?result.total+' ranked '+(result.total===1?'human':'humans')+'. '+(result.you?'You’re #'+result.you.rank+'.':'Top 100.'): 'No humans ranked yet. Be the first!';
+    for(const entry of result.entries){
+      const row=document.createElement('div');row.className='board-row'+(entry.rank<=3?' top':'')+(result.you?.name===entry.name?' you':'');
+      const place=document.createElement('span');place.className='place';place.textContent='#'+entry.rank;
+      const name=document.createElement('span');name.className='board-name';name.textContent=entry.name+(result.you?.name===entry.name?' · You':'');
+      const score=document.createElement('span');score.className='board-score';score.textContent=entry.best+'%';
+      row.append(place,name,score);box.append(row);
+    }
+    if(result.you&&result.you.rank>100){
+      const row=document.createElement('div');row.className='board-row you';
+      for(const val of ['#'+result.you.rank,result.you.name+' · You',result.you.best+'%']){const span=document.createElement('span');span.textContent=val;row.append(span)}
+      box.after(row);
+    }
+  }catch(e){if(box.isConnected)status.textContent=e.message}
+  if(generation!==boardGeneration||!box.isConnected)return;
+  if(p?.joined&&pending()){
+    const sync=document.createElement('button');sync.className='pill primary';sync.textContent='Sync my best';
+    sync.onclick=async()=>{sync.disabled=true;const ok=await sendRank(p);if(ok)openBoard();else{status.textContent=$('#rankStatus').textContent;sync.disabled=false}};
+    $('.board-actions').append(sync);
+  }else if(!p?.joined&&pending()){
+    const join=document.createElement('button');join.className='pill primary';join.textContent='Claim my saved score';
+    join.onclick=()=>{
+      openPanel('Claim your spot','<p>Choose a public nickname once. We’ll remember it on this browser.</p><form id="board-join"><label for="board-name">Nickname</label><input id="board-name" minlength="2" maxlength="24" required autocomplete="nickname"><button class="pill primary" type="submit">Join leaderboard</button></form><p id="board-error" role="status"></p>');
+      $('#board-name').value=player()?.name||'';
+      $('#board-join').onsubmit=async e=>{e.preventDefault();const ok=await joinRank($('#board-name').value);if(ok)openBoard();else $('#board-error').textContent=$('#rankStatus').textContent};
+    };
+    $('.board-actions').append(join);
+  }
+}
+$('#leaderboardButton').onclick=$('#rankBoard').onclick=openBoard;
+if(player()?.joined&&pending())void sendRank(player());
+window.addEventListener('online',()=>{if(player()?.joined&&pending())void sendRank(player())});
+
 updateStats();
 window.addEventListener('pageshow',updateStats);
 window.addEventListener('storage',updateStats);

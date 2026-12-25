@@ -8,8 +8,8 @@
   <meta name="theme-color" content="#f8faff">
   <link rel="icon" href="assets/mark.svg">
   <link rel="preload" href="assets/DMSans_700Bold.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="style.css">
-  <script src="game.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=2">
+  <script src="game.js?v=2" defer></script>
 </head>
 <body>
   <header class="wrap">
@@ -49,7 +49,7 @@
         <div><i></i><div>Daily streak<strong id="streak">0 days</strong></div></div>
         <div><i></i><div>Best score<strong id="best">—</strong></div></div>
         <div><i></i><div>Runs completed<strong id="total">0</strong></div></div>
-        <button id="historyButton" class="pill"><i data-icon="history"></i>History</button>
+        <div class="stats-actions"><button id="leaderboardButton" class="pill primary"><i data-icon="trophy"></i>Leaderboard</button><button id="historyButton" class="pill"><i data-icon="history"></i>History</button></div>
       </section>
     </section>
     <section id="game" hidden>
@@ -86,11 +86,21 @@
         <div class="details"><span id="finalForm"></span><span id="dailyStreak"></span></div>
         <div id="secret" hidden>Secret ending unlocked! You may close one tab. Don’t panic.</div>
       </div>
+      <section class="rank-join" aria-label="Leaderboard entry">
+        <h3 id="rankTitle">Claim your spot</h3>
+        <p id="rankHint">Choose a nickname to put your best score on the global leaderboard. No account needed.</p>
+        <form id="rankForm">
+          <label for="rankName">Your nickname</label>
+          <div class="input-row"><input id="rankName" placeholder="e.g. PipFan" minlength="2" maxlength="24" autocomplete="nickname" required><button type="submit" class="pill primary" id="rankSubmit">Join</button></div>
+        </form>
+        <p id="rankStatus" role="status"></p>
+        <button id="rankBoard" class="pill"><i data-icon="trophy"></i>Global leaderboard</button>
+      </section>
       <div class="actions"><button class="pill primary" id="share"><i data-icon="share"></i>Share score</button><button id="again" class="pill"><i data-icon="shuffle"></i>Play again</button></div>
     </section>
     <noscript>This game needs JavaScript to play. Your answers stay in your browser.</noscript>
   </main>
-  <footer class="wrap"><span><i data-icon="shield"></i>No login. No tracking. Just vibes.</span>
+  <footer class="wrap"><span><i data-icon="shield"></i>No login. Your answers stay here.</span>
     <a href="https://github.com/sushan5140/Human-CAPTCHA" target="_blank" rel="noopener"><i data-icon="github"></i>GitHub</a>
   </footer>
   <dialog id="panel" aria-labelledby="panelTitle">
