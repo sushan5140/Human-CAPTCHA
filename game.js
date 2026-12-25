@@ -381,6 +381,7 @@ if(dare){
   $('#startDaily span').textContent='Accept the dare';
 }
 function openPanel(title,html){
+  panel.classList.toggle('leaderboard-panel',title==='Global leaderboard');
   $('#panelTitle').textContent=title;content.innerHTML=html;if(!panel.open)panel.showModal();
 }
 $('#close').onclick=()=>panel.close();
@@ -429,6 +430,11 @@ function player(){return getJSON('hc_rank_player')}
 function pending(){return getJSON('hc_rank_pending')}
 let rankBusy=false;
 let boardGeneration=0;
+function rankStatus(message='',state='info'){
+  const el=$('#rankStatus');el.textContent=message;el.dataset.state=state==='invalid'?'error':state;el.dataset.invalid=String(state==='invalid');
+  const input=$('#board-name')||$('#rankName');if(input)input.setAttribute('aria-invalid',state==='invalid'?'true':'false');
+}
+$('#rankName').addEventListener('input',()=>{if($('#rankStatus').dataset.invalid==='true')rankStatus()});
 async function rankFetch(path,body){
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),10000);
   try{
@@ -456,16 +462,16 @@ function showRankClaim(){
   $('#rankHint').textContent=claimed?'Welcome back, '+p.name+'. Your best score keeps the same spot on the board.':'Choose a nickname to publish your score. You can keep playing without joining.';
   $('#rankForm').hidden=!!claimed;
   if(!claimed&&p?.name)$('#rankName').value=p.name;
-  $('#rankStatus').textContent=claimed&&p.best!=null?'Personal best · '+p.best+'%':'';
+  rankStatus(claimed&&p.best!=null?'Personal best · '+p.best+'%':'');
   if(claimed&&pending())void sendRank(p);
-  if(!pending()&&!claimed){$('#rankForm').hidden=true;$('#rankStatus').textContent='Browser storage is required to claim a persistent leaderboard spot.'}
+  if(!pending()&&!claimed){$('#rankForm').hidden=true;rankStatus('Browser storage is required to claim a persistent leaderboard spot.','error')}
 }
 async function sendRank(p){
   const saved=pending();
   if(!saved||rankBusy)return;
   rankBusy=true;
   $('#rankSubmit').disabled=true;
-  $('#rankStatus').textContent='Updating leaderboard…';
+  rankStatus('Updating leaderboard…');
   try{
     const data=await rankFetch('score',{token:p.token,name:p.name,run:saved.run});
     if(!data.you)throw Error('Could not confirm your entry. Try again.');
@@ -476,33 +482,42 @@ async function sendRank(p){
     $('#rankTitle').textContent='You’re on the leaderboard!';
     $('#rankHint').textContent='Welcome back, '+updated.name+'. Only your best score is listed.';
     $('#rankForm').hidden=true;
-    $('#rankStatus').textContent='Rank #'+data.you.rank+' · '+data.you.best+'% human';
+    rankStatus('Rank #'+data.you.rank+' · '+data.you.best+'% human');
     return true;
   }catch(e){
-    $('#rankStatus').textContent=e.message;
+    rankStatus(e.message,'error');
     return false;
   }finally{rankBusy=false;$('#rankSubmit').disabled=false}
 }
 async function joinRank(value){
   const existing=player(),name=value.normalize('NFKC').trim().replace(/\s+/g,' ');
   if(name.length<2||name.length>24||!/^\p{L}[\p{L}\p{N}_. -]*$/u.test(name)){
-    $('#rankStatus').textContent='Use 2–24 characters. Start with a letter, and use letters, numbers, spaces, dots, underscores or dashes.';return;
+    rankStatus('Use 2–24 characters. Start with a letter, and use letters, numbers, spaces, dots, underscores or dashes.','invalid');return;
   }
   if(rankBusy)return;
   if(!window.crypto?.getRandomValues||!pending()){
-    $('#rankStatus').textContent='A completed run and browser storage are needed to join.';return;
+    rankStatus('A completed run and browser storage are needed to join.','error');return;
   }
   const token=existing?.token||Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');
   const p={token,name,joined:false};
   if(!permanent('hc_rank_player',p)){
-    $('#rankStatus').textContent='Enable browser storage to save one persistent leaderboard spot.';return;
+    rankStatus('Enable browser storage to save one persistent leaderboard spot.','error');return;
   }
   return sendRank(p);
 }
 $('#rankForm').onsubmit=e=>{e.preventDefault();void joinRank($('#rankName').value)};
+function boardRow(entry,isYou=false){
+  const row=document.createElement('div');row.className='board-row'+(entry.rank<=3?' top':'')+(isYou?' you':'');
+  const place=document.createElement('span');place.className='place';place.textContent='#'+entry.rank;
+  const name=document.createElement('span');name.className='board-name';
+  const nickname=document.createElement('span');nickname.className='board-nickname';nickname.textContent=entry.name;name.append(nickname);
+  if(isYou){const badge=document.createElement('span');badge.className='board-you';badge.textContent='You';name.append(badge)}
+  const score=document.createElement('span');score.className='board-score';score.textContent=entry.best+'%';
+  row.append(place,name,score);return row;
+}
 async function openBoard(){
   const generation=++boardGeneration;
-  openPanel('Global leaderboard','<div class="board-header"><p id="board-status" role="status">Loading global scores…</p></div><div class="board-list" id="board-list"></div><p class="board-note">One best score per remembered browser. Ties favor more answered checks, then the first to achieve the score.</p><div class="board-actions"><button class="pill" id="board-refresh">Refresh</button></div>');
+  openPanel('Global leaderboard','<div class="board-header"><p id="board-status" role="status">Loading global scores…</p></div><div class="board-list" id="board-list"></div><p class="board-note">One best score per browser. Ties favor more answered checks, then the earliest achievement.</p><div class="board-actions"><button class="pill" id="board-refresh">Refresh</button></div>');
   const box=$('#board-list'),status=$('#board-status');
   $('#board-refresh').onclick=openBoard;
   const p=player();
@@ -510,17 +525,12 @@ async function openBoard(){
     const result=await rankFetch('board',p?.joined?{token:p.token}:null);
     if(generation!==boardGeneration||!box.isConnected)return;
     status.textContent=result.total?result.total+' ranked '+(result.total===1?'human':'humans')+'. '+(result.you?'You’re #'+result.you.rank+'.':'Top 100.'): 'No humans ranked yet. Be the first!';
-    for(const entry of result.entries){
-      const row=document.createElement('div');row.className='board-row'+(entry.rank<=3?' top':'')+(result.you?.name===entry.name?' you':'');
-      const place=document.createElement('span');place.className='place';place.textContent='#'+entry.rank;
-      const name=document.createElement('span');name.className='board-name';name.textContent=entry.name+(result.you?.name===entry.name?' · You':'');
-      const score=document.createElement('span');score.className='board-score';score.textContent=entry.best+'%';
-      row.append(place,name,score);box.append(row);
-    }
-    if(result.you&&result.you.rank>100){
-      const row=document.createElement('div');row.className='board-row you';
-      for(const val of ['#'+result.you.rank,result.you.name+' · You',result.you.best+'%']){const span=document.createElement('span');span.textContent=val;row.append(span)}
-      box.after(row);
+    for(const entry of result.entries)box.append(boardRow(entry,result.you?.name===entry.name));
+    if(result.you&&result.you.rank>100)box.after(boardRow(result.you,true));
+    if(!result.total&&screen==='intro'&&!pending()){
+      const play=document.createElement('button');play.className='pill primary';play.textContent='Play daily check';
+      play.onclick=()=>{panel.close();begin('daily')};
+      $('.board-actions').prepend(play);
     }
   }catch(e){if(box.isConnected)status.textContent=e.message}
   if(generation!==boardGeneration||!box.isConnected)return;
@@ -531,14 +541,15 @@ async function openBoard(){
   }else if(!p?.joined&&pending()){
     const join=document.createElement('button');join.className='pill primary';join.textContent='Claim my saved score';
     join.onclick=()=>{
-      openPanel('Claim your spot','<p>Choose a public nickname once. We’ll remember it on this browser.</p><form id="board-join"><label for="board-name">Nickname</label><input id="board-name" minlength="2" maxlength="24" required autocomplete="nickname"><button class="pill primary" type="submit">Join leaderboard</button></form><p id="board-error" role="status"></p>');
+      openPanel('Claim your spot','<p>Choose a public nickname once. We’ll remember it on this browser.</p><form id="board-join"><label for="board-name">Nickname</label><input id="board-name" minlength="2" maxlength="24" required autocomplete="nickname" inputmode="text" enterkeyhint="done" spellcheck="false" aria-describedby="board-error"><button class="pill primary" type="submit">Join leaderboard</button></form><p id="board-error" role="status"></p>');
       $('#board-name').value=player()?.name||'';
-      $('#board-join').onsubmit=async e=>{e.preventDefault();const ok=await joinRank($('#board-name').value);if(ok)openBoard();else $('#board-error').textContent=$('#rankStatus').textContent};
+      $('#board-name').addEventListener('input',()=>{$('#board-name').removeAttribute('aria-invalid');$('#board-error').textContent=''});
+      $('#board-join').onsubmit=async e=>{e.preventDefault();const button=e.currentTarget.querySelector('button');if(rankBusy)return;button.disabled=true;$('#board-error').dataset.state='info';$('#board-error').textContent='Saving your score…';try{const ok=await joinRank($('#board-name').value);if(ok)openBoard();else{$('#board-error').dataset.state='error';$('#board-error').textContent=$('#rankStatus').textContent}}finally{button.disabled=false}};
     };
     $('.board-actions').append(join);
   }
 }
-$('#leaderboardButton').onclick=$('#rankBoard').onclick=openBoard;
+$('#leaderboardButton').onclick=$('#leaderboardMobile').onclick=$('#rankBoard').onclick=openBoard;
 // A shared leaderboard link opens the same in-game board on the canonical origin.
 if(new URLSearchParams(location.search).has('leaderboard')){
   void openBoard();

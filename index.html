@@ -8,8 +8,8 @@
   <meta name="theme-color" content="#f8faff">
   <link rel="icon" href="assets/mark.svg">
   <link rel="preload" href="assets/DMSans_700Bold.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="style.css?v=2">
-  <script src="game.js?v=4" defer></script>
+  <link rel="stylesheet" href="style.css?v=3">
+  <script src="game.js?v=5" defer></script>
 </head>
 <body>
   <header class="wrap">
@@ -30,6 +30,7 @@
             <button id="startDaily" class="pill primary"><i data-icon="calendar"></i><span>Start daily check</span></button>
             <button id="startChaos" class="pill"><i data-icon="shuffle"></i>Chaos mode</button>
           </div>
+          <button id="leaderboardMobile" class="mobile-leaderboard"><i data-icon="trophy"></i>Global leaderboard</button>
           <div class="meta"><i data-icon="clock"></i>About 1 min <b>·</b> <span id="dailyNote">New daily check at midnight</span></div>
         </div>
         <div class="stage">
@@ -91,7 +92,7 @@
         <p id="rankHint">Choose a nickname to put your best score on the global leaderboard. No account needed.</p>
         <form id="rankForm">
           <label for="rankName">Your nickname</label>
-          <div class="input-row"><input id="rankName" placeholder="e.g. PipFan" minlength="2" maxlength="24" autocomplete="nickname" required><button type="submit" class="pill primary" id="rankSubmit">Join</button></div>
+          <div class="input-row"><input id="rankName" placeholder="e.g. PipFan" minlength="2" maxlength="24" autocomplete="nickname" inputmode="text" enterkeyhint="done" spellcheck="false" aria-describedby="rankStatus" required><button type="submit" class="pill primary" id="rankSubmit">Join</button></div>
         </form>
         <p id="rankStatus" role="status"></p>
         <button id="rankBoard" class="pill"><i data-icon="trophy"></i>Global leaderboard</button>

@@ -266,3 +266,53 @@ dialog .actions,#got{margin-top:1.25rem}
 #board-join{display:grid;gap:.55rem;margin-top:1rem}
 #board-join button{justify-self:start}
 #board-error{margin-top:.7rem;color:var(--quiet)}
+
+/* Mobile leaderboard: visible from the hero, a compact dialog, and a scrollable ranking. */
+.mobile-leaderboard{display:none}
+#panel .gameTop{gap:.65rem}
+#panel #close{flex:0 0 44px;min-height:44px}
+#panel h2{min-width:0;overflow-wrap:break-word}
+#panel.leaderboard-panel[open]{display:flex;flex-direction:column;max-height:min(88svh,calc(100dvh - 24px));overflow:hidden}
+.leaderboard-panel .gameTop{flex:none;align-items:center}
+.leaderboard-panel #content{min-height:0;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain}
+.leaderboard-panel .board-header,.leaderboard-panel .board-note,.leaderboard-panel .board-actions{flex:none}
+.leaderboard-panel .board-list{flex:0 1 auto;min-height:min(48px,20dvh);max-height:min(50dvh,420px)}
+.leaderboard-panel .board-list:empty{min-height:0}
+.board-row .board-name{display:flex;flex-wrap:wrap;align-items:center;gap:.22rem .4rem;min-width:0}
+.board-nickname{min-width:0;max-width:100%;overflow-wrap:anywhere;font-weight:700}
+.board-you{font-size:.72rem;line-height:1.35;font-weight:700;color:#1843b8;background:#d9e4ff;border-radius:5px;padding:.1rem .35rem;white-space:nowrap}
+.board-score{white-space:nowrap}
+#rankHint,#rankStatus,#board-error{overflow-wrap:anywhere}
+#rankStatus[data-state="error"],#board-error[data-state="error"]{color:#aa2945}
+#rankName[aria-invalid="true"],#board-name[aria-invalid="true"]{border-color:#aa2945}
+@media(max-width:760px){
+  .mobile-leaderboard{display:inline-flex;order:1;color:var(--blue);font-size:.95rem;min-height:44px;margin-top:.35rem;gap:.4rem}
+  .hero .meta{margin-top:.15rem}
+  .stats-actions #leaderboardButton{display:none}
+  .stats-actions #historyButton{width:100%;border:0;box-shadow:none}
+  .leaderboard-panel{width:min(calc(100% - 24px),500px);padding:clamp(1rem,4.5vw,1.5rem);border-radius:22px;max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+  #panel.leaderboard-panel[open]{max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+  .leaderboard-panel h2{font-size:clamp(1.36rem,6vw,1.75rem);line-height:1.1;letter-spacing:-.045em;text-wrap:balance}
+  .leaderboard-panel .gameTop{margin-bottom:.8rem}
+  .leaderboard-panel .board-header{margin:0 0 .7rem;font-size:.95rem}
+  .leaderboard-panel .board-row{grid-template-columns:1.8rem minmax(0,1fr) auto;gap:.4rem;padding:.62rem .5rem;font-size:.93rem}
+  .leaderboard-panel .board-note{font-size:.83rem!important;margin:.65rem 0!important;line-height:1.45}
+  .leaderboard-panel .board-actions{gap:.5rem}
+  .leaderboard-panel .board-actions .pill{flex:1 1 105px;min-height:44px;padding:.55rem .75rem;font-size:.92rem;white-space:normal}
+  .rank-join .input-row .pill{min-width:64px;min-height:44px}
+  .rank-join input,#board-name{font-size:1rem}
+}
+@media(max-width:380px) and (orientation:portrait){
+  .hero{padding-block:1.5rem}
+  .stage{width:clamp(205px,67vw,250px);margin:.45rem 0 .85rem}
+}
+@media(max-width:350px){
+  .rank-join .input-row{flex-direction:column;align-items:stretch}
+  .rank-join .input-row .pill{width:100%;min-height:44px}
+}
+@media(max-height:480px){
+  #panel.leaderboard-panel[open]{max-height:calc(100dvh - 16px)}
+  .leaderboard-panel{padding:1rem}
+  .leaderboard-panel .gameTop{margin-bottom:.4rem}
+  .leaderboard-panel .board-list{max-height:38dvh}
+}
