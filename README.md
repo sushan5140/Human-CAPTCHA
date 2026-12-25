@@ -10,46 +10,24 @@ Normal CAPTCHA:
 Human CAPTCHA:
 > prove you're still a person
 
-It gives you small reality checks like:
+Pick **Daily check** for a shared set of eight prompts that changes at local midnight, or **Chaos mode** for a shuffle. Pip, a plush duck with a scrolling problem, keeps score. Try giving him a head pat.
 
-- what were you doing before opening this tab?
-- name something you can hear in the real world
-- what day is it?
-- take a 10-second screen break
-- identify your next useful action
-
-Then it calculates an extremely scientific **Humanity Score™**.
+Prompts include remembering what you were doing, admitting how many tabs you need, and taking a 10- or 15-second screen break. The final receipt can go up to 103% human. The math is a joke.
 
 ## Why
 
-This is intentionally silly on the surface, but the interaction is built around a real idea:
+Interrupt automatic scrolling with a tiny moment of conscious recall. This game makes no medical claims and performs no real identity verification.
 
-**interrupt automatic scrolling with tiny moments of conscious recall.**
+## Play locally
 
-No accounts.  
-No backend.  
-No tracking.  
-No fake medical claims.
+Open `index.html` with `assets/`, `style.css` and `game.js` beside it. No build step, external fonts, accounts or analytics. For sharing, use the hosted page or serve the folder over HTTPS. A link with `?dare=1` opens the invitation.
 
-Just a small browser experiment with too much personality.
+## Controls and privacy
 
-## Current status
-
-**v0.1**
-
-- randomized challenge runs
-- humanity score
-- streak tracking
-- NPC mode
-- 10-second reality break
-- responsive layout
-- fully local static app
-
-## Run locally
-
-Open `index.html` in a browser.
-
-No install step required.
+- Use Tab and Enter or Space to play. Back reviews answers. You can change them before finishing.
+- Sound effects are optional and muted by default. Motion follows your system’s reduced motion setting.
+- Only the daily streak, date, sound setting, lifetime run count, best score and 12 recent score summaries are saved in this browser. Typed answers stay in memory for review and are excluded from sharing.
+- DM Sans and Caveat are bundled locally. See [font licenses](assets/fonts.txt).
 
 ## Philosophy
 

@@ -1,264 +1,102 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#080808">
-<title>Human CAPTCHA — prove you still exist</title>
-<meta name="description" content="A daily internet-brain check. No robots. Just vibes.">
-<style>
-:root{--bg:#080808;--panel:#101010;--panel2:#151515;--line:#272727;--text:#f7f7f2;--muted:#85857f;--lime:#b7ff6e;--yellow:#ffd166;--red:#ff6b6b;--violet:#d8c8ff}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-button,input{font:inherit}button{touch-action:manipulation}
-body{min-height:100vh;display:grid;place-items:center;padding:14px;background:radial-gradient(circle at 12% 8%,rgba(183,255,110,.07),transparent 24%),radial-gradient(circle at 88% 10%,rgba(216,200,255,.07),transparent 26%),#080808}
-.app{width:min(950px,100%);border:1px solid var(--line);border-radius:28px;overflow:hidden;background:rgba(13,13,13,.97);box-shadow:0 34px 110px rgba(0,0,0,.44)}
-.top{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--line)}
-.brand{display:flex;gap:10px;align-items:center;font-weight:850;letter-spacing:-.03em}.pulse{width:10px;height:10px;border-radius:99px;background:var(--lime);box-shadow:0 0 18px rgba(183,255,110,.55)}
-.meta,.step,.chip,.kicker{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}.meta{font-size:11px;color:var(--muted)}
-.screen{padding:clamp(28px,6vw,62px);animation:in .32s ease}.hidden{display:none!important}
-@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.kicker{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}
-h1{font-size:clamp(50px,8vw,92px);line-height:.9;letter-spacing:-.075em;margin:18px 0 20px;max-width:780px}
-.lead{font-size:clamp(17px,2.1vw,22px);line-height:1.55;color:#b8b8b2;max-width:720px;margin:0}
-.hero-badge{display:inline-flex;align-items:center;gap:8px;margin-top:22px;border:1px solid #2d2d2d;border-radius:999px;padding:8px 11px;background:#101010;color:#aaa;font:11px ui-monospace,SFMono-Regular,Menlo,monospace}
-.peek-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:18px}.peek{border:1px solid #292929;border-radius:14px;background:#0d0d0d;padding:12px}.peek b{display:block;font-size:13px;margin-bottom:4px}.peek span{font-size:11px;line-height:1.35;color:#777}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:27px}.btn{min-height:46px;border:1px solid var(--line);border-radius:14px;background:#171717;color:var(--text);padding:13px 17px;font-weight:760;cursor:pointer;transition:.17s}.btn:hover{transform:translateY(-2px);border-color:#484848}.btn:active{transform:scale(.99)}.btn.lime{background:var(--lime);color:#090909;border-color:var(--lime)}.btn.primary{background:var(--text);color:#080808;border-color:var(--text)}.btn.ghost{color:#aaa}.btn.danger{background:#1a1010;border-color:#4a2929;color:#ffb6b6}
-.mini-note{margin-top:15px;color:#71716c;font-size:13px;line-height:1.5}
-.escalation{height:4px;background:#1c1c1c;border-radius:99px;overflow:hidden;margin-top:16px}.escalation>div{height:100%;background:linear-gradient(90deg,var(--lime),var(--yellow),var(--red));transition:width .35s ease}
-.grid{display:grid;grid-template-columns:1.35fr .65fr;gap:16px;margin-top:26px}.card{border:1px solid var(--line);border-radius:22px;background:linear-gradient(180deg,#121212,#0f0f0f)}
-.challenge{padding:24px;min-height:440px}.challenge-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.step{font-size:11px;color:var(--muted)}.chip{font-size:10px;text-transform:uppercase;letter-spacing:.08em;border:1px solid #303030;border-radius:999px;padding:6px 9px;color:#bcbcb7}
-.challenge h2{font-size:clamp(30px,4.6vw,48px);line-height:1.04;letter-spacing:-.055em;margin:20px 0 12px}.challenge p{color:#a4a49e;line-height:1.55;margin:0 0 20px}
-.side{padding:20px}.stat{padding:13px 0;border-bottom:1px solid var(--line)}.stat:last-child{border:0}.stat label{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:#74746f;margin-bottom:6px}.stat strong{font-size:30px;letter-spacing:-.055em}.stat strong.small{font-size:18px}
-.progress{height:7px;border-radius:99px;background:#242424;overflow:hidden;margin-top:10px}.bar{height:100%;width:50%;background:linear-gradient(90deg,var(--yellow),var(--lime));transition:width .4s ease}
-.choices{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.choice{border:1px solid #2e2e2e;background:#0c0c0c;color:#ecece7;border-radius:13px;padding:14px;text-align:left;cursor:pointer;min-height:50px;transition:.16s}.choice:hover{border-color:#4a4a4a;transform:translateY(-1px)}
-.input-row{display:flex;gap:9px;flex-wrap:wrap}.textinput{flex:1;min-width:220px;border:1px solid #303030;border-radius:12px;background:#0b0b0b;color:#fff;padding:13px 14px;outline:none}.textinput:focus{border-color:#5a5a5a}
-.feedback{margin-top:14px;padding:13px 14px;border-radius:13px;border:1px solid #303030;font-size:14px;line-height:1.45}.feedback.good{background:#11190c;border-color:#334b21;color:#d1ffad}.feedback.bad{background:#1b1010;border-color:#4c2929;color:#ffb3b3}
-.resetbox{border:1px solid #2e2e2e;border-radius:16px;background:#0b0b0b;padding:17px}.resetbox strong{display:block;margin-bottom:7px}.timer{font:800 42px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:-.06em;margin:10px 0}.rizz{font-size:22px;line-height:1.42;color:#e5e1ef}
-.fake-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.fake-btn{min-height:64px;border:1px solid #333;border-radius:14px;background:#111;color:#ddd;cursor:pointer}.fake-btn:hover{border-color:#555}.fake-btn.red{background:#2a1111}.fake-btn.blue{background:#11172a}.fake-btn.yellow{background:#29230f}.fake-btn.purple{background:#1f1428}
-.human-traits{display:grid;gap:8px}.trait{display:flex;align-items:center;gap:10px;border:1px solid #2d2d2d;border-radius:12px;padding:12px;background:#0c0c0c;cursor:pointer}.trait input{accent-color:var(--lime)}
-.receipt{border:1px solid #2e2e2e;border-radius:22px;padding:28px;background:linear-gradient(180deg,rgba(183,255,110,.04),transparent 40%),#101010;position:relative;overflow:hidden}.receipt:before{content:"HUMANITY RECEIPT";position:absolute;right:-36px;top:24px;transform:rotate(38deg);font:800 10px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.16em;color:#5d5d58}
-.scorebig{font-size:clamp(68px,13vw,112px);line-height:.82;letter-spacing:-.095em;font-weight:900}.percent{font-size:.42em;vertical-align:top}.archetype{font-size:clamp(30px,5vw,54px);line-height:.95;letter-spacing:-.055em;margin:20px 0 10px}.receipt-copy{color:#aaa;line-height:1.55;max-width:650px}.receipt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:22px}.receipt-stat{border:1px solid #292929;border-radius:13px;padding:12px;background:#0c0c0c}.receipt-stat label{display:block;font-size:10px;color:#74746f;text-transform:uppercase;letter-spacing:.09em;margin-bottom:4px}.receipt-stat strong{font-size:17px}
-.secret{margin-top:17px;border:1px dashed #414141;border-radius:14px;padding:14px;color:#aaa}.secret strong{color:var(--lime)}
-.footer{padding:15px 18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#676762;font:10px ui-monospace,SFMono-Regular,Menlo,monospace}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(14px);background:#f4f4ef;color:#080808;padding:11px 14px;border-radius:999px;font-weight:750;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:20}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-@media(max-width:720px){body{padding:8px}.app{border-radius:20px}.screen{padding:28px 18px}.grid{grid-template-columns:1fr}.choices,.fake-grid{grid-template-columns:1fr}.peek-grid{grid-template-columns:repeat(2,1fr)}.receipt-grid{grid-template-columns:1fr}.meta{display:none}.challenge{min-height:0}.scorebig{font-size:78px}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Human CAPTCHA — Prove you’re still human</title>
+  <meta name="description" content="Eight quick reality checks for anyone who opened their phone and forgot why. Get a humanity score and dare a friend.">
+  <meta name="theme-color" content="#f8faff">
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="preload" href="assets/DMSans_700Bold.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="game.js" defer></script>
 </head>
 <body>
-<main class="app">
-<header class="top"><div class="brand"><span class="pulse"></span> Human CAPTCHA</div><div class="meta">for legal humans only · build HOTFIX-1</div></header>
-
-<section class="screen" id="intro">
-  <div class="kicker" id="dailyLabel">daily cooked check</div>
-  <h1>prove you still exist.</h1>
-  <p class="lead">robots get traffic lights. you get judged for having <b>37 tabs open and zero clue why.</b></p>
-  <div class="hero-badge"><span>◉</span><span id="dailyRun">loading today's nonsense…</span></div>
-  <div class="peek-grid">
-    <div class="peek"><b>daily check</b><span>same cursed run for everyone</span></div>
-    <div class="peek"><b>chaos mode</b><span>normal rules have left the chat</span></div>
-    <div class="peek"><b>humanity receipt</b><span>screenshot bait. obviously.</span></div>
-    <div class="peek"><b>dare a friend</b><span>drag the group chat into it</span></div>
-  </div>
-  <div class="actions">
-    <button type="button" class="btn lime" id="startDaily" onclick="window.hcStart&&window.hcStart('daily')">aight test me</button>
-    <button type="button" class="btn" id="startChaos" onclick="window.hcStart&&window.hcStart('chaos')">i'm cooked cooked</button>
-  </div>
-  <div class="mini-note" id="streakNote">no login. no lore collection. localStorage and vibes.</div>
-</section>
-
-<section class="screen hidden" id="game">
-  <div class="kicker" id="gameKicker">bro is being evaluated</div>
-  <div class="escalation"><div id="esc"></div></div>
-  <div class="grid">
-    <section class="card challenge">
-      <div class="challenge-head"><span class="step" id="stepLabel">CHECK 1 / 7</span><span class="chip" id="chip">warm-up</span></div>
-      <h2 id="title"></h2>
-      <p id="desc"></p>
-      <div id="ui"></div>
-      <div class="feedback hidden" id="feedback"></div>
-      <div class="actions">
-        <button class="btn primary hidden" id="next">next ig</button>
-        <button class="btn ghost" id="skip">skip lol</button>
+  <header class="wrap">
+    <button id="home" aria-label="Human CAPTCHA home"><img src="assets/mark.svg" alt="">Human CAPTCHA</button>
+    <nav aria-label="Game controls">
+      <button id="help" aria-label="How it works"><i data-icon="help"></i><span>How it works</span></button>
+      <button id="sound" aria-label="Sound effects" aria-pressed="false"></button>
+      <button class="pill dark dare" aria-label="Dare a friend"><i data-icon="send"></i>Dare a friend</button>
+    </nav>
+  </header>
+  <main class="wrap">
+    <section id="intro">
+      <div class="hero">
+        <div class="pitch">
+          <h1 tabindex="-1">Prove you’re<br><span>still human.<svg viewBox="0 0 460 21" preserveAspectRatio="none" aria-hidden="true"><path d="M5 16Q194 -3 452 10Q331 6 263 12"/></svg></span></h1>
+          <p id="lead">Robots get traffic lights. You get 8 reality checks about those 37 tabs you’ve got open.</p>
+          <div class="actions">
+            <button id="startDaily" class="pill primary"><i data-icon="calendar"></i><span>Start daily check</span></button>
+            <button id="startChaos" class="pill"><i data-icon="shuffle"></i>Chaos mode</button>
+          </div>
+          <div class="meta"><i data-icon="clock"></i>About 1 min <b>·</b> <span id="dailyNote">New daily check at midnight</span></div>
+        </div>
+        <div class="stage">
+          <span class="scribble" aria-hidden="true">Meet Pip!
+            <svg viewBox="0 0 90 58"><path d="M76 4c-3 27-40 34-36 14 3-12 31 14-27 27m9-12L9 46l17 6"/></svg>
+          </span>
+          <span class="spark blue" aria-hidden="true"></span><span class="spark gold" aria-hidden="true"></span>
+          <svg class="rays" viewBox="0 0 60 70" aria-hidden="true"><path d="M43 22 37 4M28 36 6 24M27 53 12 56"/></svg>
+          <button class="pip" id="pet" aria-label="Give Pip a head pat">
+            <img class="idle" src="assets/pip.webp" alt="Pip, a plush duck wearing blue headphones, scrolling on a phone" draggable="false">
+            <img class="happy" src="assets/happy.webp" alt="" draggable="false">
+          </button>
+          <span class="reaction" role="status"></span>
+        </div>
+      </div>
+      <section class="stats" aria-label="Your stats">
+        <div><i></i><div>Daily streak<strong id="streak">0 days</strong></div></div>
+        <div><i></i><div>Best score<strong id="best">—</strong></div></div>
+        <div><i></i><div>Runs completed<strong id="total">0</strong></div></div>
+        <button id="historyButton" class="pill"><i data-icon="history"></i>History</button>
+      </section>
+    </section>
+    <section id="game" hidden>
+      <div class="gameTop">
+        <button class="back"><i data-icon="back"></i>Back</button>
+        <strong id="mode"></strong><button id="exit">Exit</button>
+      </div>
+      <div class="progress" aria-hidden="true"></div>
+      <div class="play">
+        <div class="question">
+          <strong id="stepLabel"></strong>
+          <h2 id="title" tabindex="-1"></h2>
+          <p id="desc"></p>
+          <div id="ui"></div>
+          <div class="advance"><button id="skip">Skip this check</button><button class="pill primary" id="next" hidden>Next check</button></div>
+        </div>
+        <aside>
+          <img id="buddy" src="assets/pip.webp" alt="">
+          <div class="verdict">
+            <div class="scoreline">Humanity <strong id="score"></strong></div>
+            <div class="meter"><div id="bar"></div></div>
+            <div class="scoreline"><span id="form"></span><span id="combo"></span></div>
+          </div>
+          <p id="feedback" role="status"></p>
+        </aside>
       </div>
     </section>
-    <aside class="card side">
-      <div class="stat"><label>humanity</label><strong id="score">50%</strong><div class="progress"><div class="bar" id="bar"></div></div></div>
-      <div class="stat"><label>streak</label><strong id="runStreak">0</strong></div>
-      <div class="stat"><label>current form</label><strong class="small" id="form">questionable</strong></div>
-      <div class="stat"><label>chaos</label><strong class="small" id="chaos">chill</strong></div>
-    </aside>
-  </div>
-</section>
-
-<section class="screen hidden" id="result">
-  <div class="kicker">welp. here's the damage</div>
-  <div class="receipt">
-    <div class="scorebig"><span id="finalScore">82</span><span class="percent">%</span></div>
-    <div class="archetype" id="archetype">Side Quest Consumed Main Quest</div>
-    <p class="receipt-copy" id="resultCopy"></p>
-    <div class="receipt-grid">
-      <div class="receipt-stat"><label>final form</label><strong id="finalForm">human-ish</strong></div>
-      <div class="receipt-stat"><label>daily streak</label><strong id="dailyStreak">1 day</strong></div>
-      <div class="receipt-stat"><label>reality status</label><strong id="reality">buffering</strong></div>
-    </div>
-    <div class="secret hidden" id="secret"><strong>secret ending unlocked</strong><br>you may close one tab. don't panic.</div>
-  </div>
-  <div class="actions">
-    <button class="btn lime" id="share">drop receipt</button>
-    <button class="btn" id="dare">send this to a victim</button>
-    <button class="btn ghost" id="again">run it back</button>
-  </div>
-  <p class="mini-note">yes the result card was made to be screenshotted. we're not pretending otherwise.</p>
-</section>
-
-<footer class="footer"><span>built at a criminal hour</span><span>valid unfortunately</span></footer>
-</main>
-<div class="toast" id="toast">copied</div>
-
-<script>
-(()=>{
-const $=s=>document.querySelector(s);
-const intro=$("#intro"),game=$("#game"),result=$("#result"),title=$("#title"),desc=$("#desc"),ui=$("#ui"),feedback=$("#feedback"),next=$("#next"),skip=$("#skip");
-const scoreEl=$("#score"),bar=$("#bar"),runStreakEl=$("#runStreak"),form=$("#form"),chaos=$("#chaos"),stepLabel=$("#stepLabel"),chip=$("#chip"),esc=$("#esc");
-const finalScore=$("#finalScore"),archetypeEl=$("#archetype"),resultCopy=$("#resultCopy"),finalForm=$("#finalForm"),dailyStreakEl=$("#dailyStreak"),reality=$("#reality"),secret=$("#secret"),toast=$("#toast");
-let score=50,step=0,runStreak=0,answered=false,mode="daily",run=[],seed=1;
-
-const rizz=[
- "you look like the type of notification i'd actually open.",
- "are you dark mode? bc somehow this got easier on the eyes.",
- "if you were a tab i'd still refuse to close you.",
- "ngl your aura has better uptime than my code.",
- "are you wifi or am i just delusional again."
-];
-const outcomes=[
- {min:94,name:"Certified Menace",copy:"you beat the test but at what cost. aura +12. screen time still concerning."},
- {min:84,name:"Main Quest Survivor",copy:"plot recovered. somehow. absolute cinema."},
- {min:72,name:"Chronically Online But Funny",copy:"the algorithm has custody but you still get weekend visitation."},
- {min:58,name:"Side Quest Consumed Main Quest",copy:"you opened one thing and came back with 14 tabs, lore, and no progress. generational talent."},
- {min:0,name:"Chair Lore Activated",copy:"that chair knows too much about you atp."}
-];
-
-function dateKey(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
-function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
-function rng(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
-function seededShuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
-function randomShuffle(a){return [...a].sort(()=>Math.random()-.5)}
-function showToast(t){toast.textContent=t;toast.classList.add("show");setTimeout(()=>toast.classList.remove("show"),1600)}
-function storeGet(k,fallback=""){try{return localStorage.getItem(k)??fallback}catch(e){return fallback}}
-function storeSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-function setScore(delta){score=Math.max(0,Math.min(103,score+delta));scoreEl.textContent=score+"%";bar.style.width=Math.min(100,score)+"%";form.textContent=score>=90?"aura farming":score>=72?"sentient-ish":score>=55?"cooked":"deep fried"}
-function done(ok,msg,delta=8){if(answered)return;answered=true;feedback.className="feedback "+(ok?"good":"bad");feedback.textContent=msg;feedback.classList.remove("hidden");next.classList.remove("hidden");if(ok){runStreak++;setScore(delta)}else{runStreak=0;setScore(-4)}runStreakEl.textContent=runStreak}
-function choices(items,cb){const w=document.createElement("div");w.className="choices";items.forEach((x,i)=>{const b=document.createElement("button");b.className="choice";b.textContent=x;b.onclick=()=>cb(i);w.appendChild(b)});ui.appendChild(w)}
-function textBox(ph,yes,no){ui.innerHTML='<div class="input-row"><input class="textinput" id="answer" placeholder="'+ph.replace(/"/g,"&quot;")+'"><button class="btn" id="submit">send it</button></div>';const go=()=>{const v=$("#answer").value.trim();done(v.length>1,v.length>1?yes:no,v.length>1?8:-2)};$("#submit").onclick=go;$("#answer").onkeydown=e=>{if(e.key==="Enter")go()}}
-function timer(seconds,label,msg){ui.innerHTML='<div class="resetbox"><strong>'+label+'</strong><div class="timer" id="timer">'+seconds+'s</div><button class="btn" id="timerBtn">fine</button></div>';const b=$("#timerBtn"),t=$("#timer");b.onclick=()=>{let n=seconds;b.disabled=true;b.textContent="do it fr";const iv=setInterval(()=>{n--;t.textContent=n+"s";if(n<=0){clearInterval(iv);t.textContent="done";b.disabled=false;b.textContent="i'm back";b.onclick=()=>done(true,msg,10)}},1000)}}
-
-const pool=[
- {phase:"warm",cat:"main quest",title:"wait what were you doing before this?",desc:"be so fr. what was the original mission before 9 side quests spawned?",render(){textBox("coding? studying? stalking a package?", "oh you remembered. rare W.","yeah the plot is cooked 😭")}},
- {phase:"warm",cat:"phone lore",title:"why did you unlock your phone?",desc:"pick the one that hurts.",render(){choices(["reply to someone","check one thing","muscle memory","don't attack me"],i=>done(true,["productive? sus.","famous last words.","there it is.","valid unfortunately."][i],i===2?9:7))}},
- {phase:"personal",cat:"37 tabs",title:"you have 37 tabs open. which one can go?",desc:"choose wisely. this is fake stakes.",render(){choices(["none","literally none","they're all important","don't touch my tabs"],()=>done(true,"browser landlord behavior confirmed.",9))}},
- {phase:"personal",cat:"chair lore",title:"how long have you been sitting like that?",desc:"no cap. the chair already knows the answer.",render(){choices(["like 10 mins","maybe 40","2 business hours","time is a social construct"],i=>done(true,i<2?"not furniture yet.":"bro and the chair are locked in.",7))}},
- {phase:"physical",cat:"touch grass lite",title:"stand up for 15 secs.",desc:"not a wellness lecture. your spine just sent a support ticket.",render(){timer(15,"tiny body patch","okay cool. don't make this wholesome.")}},
- {phase:"physical",cat:"look away",title:"look at something that isn't glowing.",desc:"ten seconds. yes the ceiling counts.",render(){timer(10,"pixel detox but don't call it that","congrats on discovering objects.")}},
- {phase:"weird",cat:"wrong day",title:"what day is it?",desc:"easy one btw.",render(){
-   const days=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],today=new Date().getDay();
-   let wrong=days.map((d,i)=>({d,i})).filter(x=>x.i!==today);
-   wrong=mode==="daily"?seededShuffle(wrong):randomShuffle(wrong);
-   const opts=[wrong[0].d,wrong[1].d,"2019","payday"];
-   choices(opts,()=>done(true,"wait why are none of these right\n\nexactly. welcome back.",10));
- }},
- {phase:"weird",cat:"human traits",title:"select all that prove you're human.",desc:"scientifically sourced from absolutely nowhere.",render(){
-   ui.innerHTML='<div class="human-traits">'+[
-     "opened the fridge with no plan",
-     "typed a message then deleted it",
-     "said 'one more reel' and lied",
-     "rehearsed an argument that never happened"
-   ].map((x,i)=>'<label class="trait"><input type="checkbox" data-i="'+i+'"> '+x+'</label>').join("")+'</div><button class="btn" id="traitDone" style="margin-top:12px">thats enough evidence</button>';
-   $("#traitDone").onclick=()=>{const n=ui.querySelectorAll("input:checked").length;done(true,n===4?"bro collected the whole set 😭":n===0?"lying on a CAPTCHA is insane":"human enough tbh",8+n)};
- }},
- {phase:"weird",cat:"green button",title:"click the green button.",desc:"should be pretty obvious.",render(){
-   ui.innerHTML='<div class="fake-grid"><button class="fake-btn red">red</button><button class="fake-btn blue">blue</button><button class="fake-btn yellow">yellow</button><button class="fake-btn purple">purple</button></div>';
-   ui.querySelectorAll("button").forEach(b=>b.onclick=()=>done(true,"why were you still looking for green 😭",9));
- }},
- {phase:"chaos",cat:"don't click",title:"do NOT click this button.",desc:"seriously. don't.",render(){
-   ui.innerHTML='<button class="btn danger" id="dont">obviously click me</button>';
-   $("#dont").onclick=()=>done(true,"predictable species.",9);
- }},
- {phase:"chaos",cat:"one more reel",title:"what happens after ‘one more reel’?",desc:"don't perform morality for a website.",render(){choices(["i stop actually","7 more spawn","switch apps = break","it becomes tomorrow"],i=>done(true,["be so fr 😭","human behavior detected.","elite loophole.","oh you're GONE gone."][i],i===0?5:9))}},
- {phase:"chaos",cat:"rizz",title:"emergency dopamine drop.",desc:"this is going to be terrible.",render(){
-   const line=rizz[Math.floor((mode==="daily"?rng():Math.random())*rizz.length)];
-   ui.innerHTML='<div class="resetbox"><strong>rizz packet</strong><div class="rizz">'+line+'</div><button class="btn" id="rizzBtn" style="margin-top:14px">jail.</button></div>';
-   $("#rizzBtn").onclick=()=>done(true,"you smiled. don't lie.",8);
- }},
- {phase:"final",cat:"final boss",title:"final boss: close this tab.",desc:"go on then. prove free will exists.",render(){
-   choices(["absolutely not","you close it","i have attachment issues","one more check"],()=>done(true,"yeah that's what i thought.",10));
- }}
-];
-
-function makeRun(){
- const must=["wrong day","37 tabs","don't click","final boss"];
- const chosen=[];
- let picker;
- if(mode==="daily"){
-   seed=hash(dateKey());
-   picker=seededShuffle(pool);
- }else{
-   picker=randomShuffle(pool);
- }
- must.forEach(cat=>{const q=picker.find(x=>x.cat===cat);if(q)chosen.push(q)});
- const rest=picker.filter(x=>!chosen.includes(x)&&x.cat!=="final boss").slice(0,4);
- const final=chosen.find(x=>x.cat==="final boss");
- const body=[...chosen.filter(x=>x.cat!=="final boss"),...rest].slice(0,7);
- return [...(mode==="daily"?seededShuffle(body):randomShuffle(body)),final];
-}
-function render(){
- answered=false;feedback.classList.add("hidden");next.classList.add("hidden");ui.innerHTML="";
- const c=run[step];
- const fakeStep=step===6?"8 / 7":(step+1)+" / 7";
- stepLabel.textContent="CHECK "+fakeStep;
- chip.textContent=c.cat;title.textContent=c.title;desc.textContent=c.desc;
- esc.style.width=((step+1)/run.length*100)+"%";
- chaos.textContent=step<2?"chill":step<4?"sus":step<6?"cooked":"deep fried";
- c.render();
-}
-function begin(which){
- mode=which;score=50;step=0;runStreak=0;run=makeRun();
- scoreEl.textContent="50%";bar.style.width="50%";runStreakEl.textContent="0";form.textContent="questionable";chaos.textContent="chill";
- $("#gameKicker").textContent=mode==="daily"?"same cursed run as everyone today":"chaos mode. no adult supervision";
- intro.classList.add("hidden");result.classList.add("hidden");game.classList.remove("hidden");render();
-}
-window.hcStart=begin;
-
-function updateStreak(){
- const today=dateKey(),last=storeGet("hc_last"),n=parseInt(storeGet("hc_streak","0")||"0",10);
- if(last===today)return n||1;
- const d=new Date();d.setDate(d.getDate()-1);const y=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
- const next=last===y?n+1:1;storeSet("hc_last",today);storeSet("hc_streak",String(next));return next;
-}
-function finish(){
- game.classList.add("hidden");result.classList.remove("hidden");
- const out=outcomes.find(x=>score>=x.min),st=mode==="daily"?updateStreak():parseInt(storeGet("hc_streak","0")||"0",10);
- finalScore.textContent=score;archetypeEl.textContent=out.name;resultCopy.textContent=out.copy;finalForm.textContent=form.textContent;dailyStreakEl.textContent=st+" day"+(st===1?"":"s");reality.textContent=score>=72?"kinda restored":"still loading";secret.classList.toggle("hidden",score<94);
-}
-async function shareText(kind){
- const url="https://sushan5140.github.io/Human-CAPTCHA/";
- const text=kind==="dare"?"bro take this before you open another reel 😭\n"+url+"?dare=1":"i got "+score+"% human and \""+archetypeEl.textContent+"\" 😭\n"+url;
- if(navigator.share){try{await navigator.share({title:"Human CAPTCHA",text,url:kind==="dare"?url+"?dare=1":url});return}catch(e){}}
- try{await navigator.clipboard.writeText(text);showToast(kind==="dare"?"victim link copied":"receipt copied")}catch(e){showToast("copy failed rip")}
-}
-
-const startDaily=$("#startDaily"),startChaos=$("#startChaos");
-if(startDaily) startDaily.onclick=()=>begin("daily");
-if(startChaos) startChaos.onclick=()=>begin("chaos");
-next.onclick=()=>{if(step<run.length-1){step++;render()}else finish()};
-skip.onclick=()=>done(true,"skipped. honestly very on brand.",5);
-$("#again").onclick=()=>begin("chaos");$("#share").onclick=()=>shareText("share");$("#dare").onclick=()=>shareText("dare");
-
-window.addEventListener("error",e=>{console.error("Human CAPTCHA runtime error:",e.error||e.message);showToast("site tripped 💀 refresh once")});
-const streak=parseInt(storeGet("hc_streak","0")||"0",10);
-$("#dailyRun").textContent="same daily nonsense · "+dateKey();
-$("#streakNote").textContent=(streak?"streak: "+streak+" day"+(streak===1?"":"s")+" · ":"")+"no login · no tracking · just vibes";
-if(new URLSearchParams(location.search).has("dare")){$("#dailyLabel").textContent="someone sent you here lmao";$("#startDaily").textContent="accept the dare ig"}
-})();
-</script>
+    <section id="result" hidden>
+      <div class="gameTop"><button class="back"><i data-icon="back"></i>Back</button><button id="return">Home</button></div>
+      <div class="receipt">
+        <div class="receiptTitle"><img src="assets/mark.svg" width="28" alt="">Humanity receipt</div>
+        <div class="earned"><div><strong id="finalScore"></strong> human</div><img src="assets/happy.webp" alt="Pip cheering"></div>
+        <h2 id="archetype" tabindex="-1"></h2><p id="resultCopy"></p>
+        <div class="details"><span id="finalForm"></span><span id="dailyStreak"></span></div>
+        <div id="secret" hidden>Secret ending unlocked! You may close one tab. Don’t panic.</div>
+      </div>
+      <div class="actions"><button class="pill primary" id="share"><i data-icon="share"></i>Share score</button><button id="again" class="pill"><i data-icon="shuffle"></i>Play again</button></div>
+    </section>
+    <noscript>This game needs JavaScript to play. Your answers stay in your browser.</noscript>
+  </main>
+  <footer class="wrap"><span><i data-icon="shield"></i>No login. No tracking. Just vibes.</span>
+    <a href="https://github.com/sushan5140/Human-CAPTCHA" target="_blank" rel="noopener"><i data-icon="github"></i>GitHub</a>
+  </footer>
+  <dialog id="panel" aria-labelledby="panelTitle">
+    <div class="gameTop"><h2 id="panelTitle"></h2><button aria-label="Close" id="close"><i data-icon="close"></i></button></div>
+    <div id="content"></div>
+  </dialog>
+  <div id="toast" role="status"></div>
 </body>
 </html>
